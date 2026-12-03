@@ -1,4 +1,4 @@
-"""Interactive Gradio App for Visual Task Factory: ChartTrap Twins & Photo Analyzer (Vibrant Indigo-Teal UI)."""
+"""Interactive Gradio App for Visual Task Factory: ChartTrap Twins & Photo Analyzer (Vibrant Indigo-Teal Light/Dark UI)."""
 import hashlib
 import json
 import os
@@ -19,41 +19,106 @@ except ImportError:
 
 DEFAULT_OUT = "output"
 
+DEFAULT_LIGHT_HEAD = """
+<script>
+(function () {
+    // Default to Light theme on initial load unless the user explicitly toggled theme in this session.
+    try {
+        if (!sessionStorage.getItem('vtf_theme_chosen')) {
+            document.documentElement.classList.remove('dark');
+            document.body && document.body.classList.remove('dark');
+        }
+    } catch (e) {}
+})();
+</script>
+"""
+
 VIBRANT_CSS = """
 :root {
-    color-scheme: light;
     --v-bg: #F6F8FC;
     --v-card: #FFFFFF;
     --v-tint: #EEF2FF;
+    --v-sub: #F8FAFC;
     --v-border: #DCE3F0;
     --v-primary: #4F46E5;
     --v-primary-hover: #4338CA;
     --v-teal: #0EA5E9;
     --v-ink: #0F172A;
     --v-muted: #475569;
-    --body-background-fill: #F6F8FC;
-    --background-fill-primary: #FFFFFF;
-    --background-fill-secondary: #F1F5F9;
-    --block-background-fill: #FFFFFF;
-    --block-border-color: #DCE3F0;
-    --body-text-color: #0F172A;
-    --block-label-text-color: #0F172A;
-    --block-title-text-color: #0F172A;
-    --input-background-fill: #FFFFFF;
-    --input-border-color: #CBD5E1;
+    --v-th-bg: #EEF2FF;
+    --v-th-ink: #1E1B4B;
+    --v-sample-bg: #ECFEFF;
+    --v-sample-ink: #0369A1;
+    --v-sample-border: #7DD3FC;
+    --body-background-fill: var(--v-bg);
+    --background-fill-primary: var(--v-card);
+    --background-fill-secondary: var(--v-sub);
+    --block-background-fill: var(--v-card);
+    --block-border-color: var(--v-border);
+    --body-text-color: var(--v-ink);
+    --block-label-text-color: var(--v-ink);
+    --block-title-text-color: var(--v-ink);
+    --input-background-fill: var(--v-card);
+    --input-border-color: var(--v-border);
+    --table-even-background-fill: var(--v-sub);
+    --table-odd-background-fill: var(--v-card);
+}
+html.dark, body.dark, .dark {
+    --v-bg: #0B1120;
+    --v-card: #111827;
+    --v-tint: #1E293B;
+    --v-sub: #172033;
+    --v-border: #334155;
+    --v-primary: #6366F1;
+    --v-primary-hover: #4F46E5;
+    --v-teal: #38BDF8;
+    --v-ink: #F8FAFC;
+    --v-muted: #CBD5E1;
+    --v-th-bg: #1E293B;
+    --v-th-ink: #E0E7FF;
+    --v-sample-bg: #0F2942;
+    --v-sample-ink: #7DD3FC;
+    --v-sample-border: #0369A1;
+    --body-background-fill: #0B1120;
+    --background-fill-primary: #111827;
+    --background-fill-secondary: #172033;
+    --block-background-fill: #111827;
+    --block-border-color: #334155;
+    --body-text-color: #F8FAFC;
+    --block-label-text-color: #F8FAFC;
+    --block-title-text-color: #F8FAFC;
+    --input-background-fill: #172033;
+    --input-border-color: #334155;
+    --table-even-background-fill: #172033;
+    --table-odd-background-fill: #111827;
 }
 html, body, .gradio-container, .main, .wrap {
-    background-color: #F6F8FC !important;
-    color: #0F172A !important;
+    background-color: var(--v-bg) !important;
+    color: var(--v-ink) !important;
     font-family: system-ui, -apple-system, sans-serif !important;
+}
+.gradio-container p, .gradio-container li, .gradio-container span, .gradio-container label,
+.gradio-container h1, .gradio-container h2, .gradio-container h3, .gradio-container h4,
+.gradio-container .prose, .gradio-container .md {
+    color: var(--v-ink);
+}
+.gradio-container code {
+    background: var(--v-tint) !important;
+    color: var(--v-ink) !important;
+    padding: 1px 5px;
+    border-radius: 5px;
 }
 .vtf-banner {
     background: linear-gradient(135deg, #4F46E5 0%, #0EA5E9 100%);
     color: #FFFFFF;
-    padding: 24px 28px;
+    padding: 22px 26px;
     border-radius: 18px;
-    margin-bottom: 14px;
-    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.18);
+    margin-bottom: 10px;
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.20);
+}
+.dark .vtf-banner {
+    background: linear-gradient(135deg, #312E81 0%, #0369A1 100%);
+    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.55);
 }
 .vtf-banner h1 {
     margin: 0 0 6px 0;
@@ -70,10 +135,10 @@ html, body, .gradio-container, .main, .wrap {
     display: flex;
     align-items: center;
     gap: 14px;
-    background: #EEF2FF;
-    border: 1px solid #C7D2FE;
-    border-left: 5px solid #4F46E5;
-    color: #0F172A;
+    background: var(--v-tint);
+    border: 1px solid var(--v-border);
+    border-left: 5px solid var(--v-primary);
+    color: var(--v-ink);
     padding: 16px 20px;
     border-radius: 14px;
     margin: 10px 0;
@@ -82,8 +147,8 @@ html, body, .gradio-container, .main, .wrap {
 .vtf-spinner {
     width: 24px;
     height: 24px;
-    border: 3px solid #C7D2FE;
-    border-top-color: #4F46E5;
+    border: 3px solid var(--v-border);
+    border-top-color: var(--v-primary);
     border-radius: 50%;
     animation: vtf-spin 0.85s linear infinite;
     flex-shrink: 0;
@@ -92,23 +157,44 @@ html, body, .gradio-container, .main, .wrap {
     to { transform: rotate(360deg); }
 }
 .vtf-report-card {
-    background: #FFFFFF !important;
-    border: 1px solid #DCE3F0 !important;
-    border-left: 5px solid #0EA5E9 !important;
+    background: var(--v-card) !important;
+    border: 1px solid var(--v-border) !important;
+    border-left: 5px solid var(--v-teal) !important;
     border-radius: 16px;
     padding: 20px 24px;
     margin-top: 8px;
-    color: #0F172A !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    color: var(--v-ink) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+/* Uniform fill inside upload dropzone so there are no mismatched white side bars */
+.vtf-upload-box .image-container,
+.vtf-upload-box .upload-container,
+.vtf-upload-box .empty,
+.vtf-upload-box [data-testid="image"],
+.vtf-upload-box .wrap {
+    background: var(--v-sub) !important;
+    background-color: var(--v-sub) !important;
+    width: 100% !important;
+}
+.vtf-upload-box .upload-container,
+.vtf-upload-box [data-testid="image"] > div {
+    border: 2px dashed var(--v-border) !important;
+    border-radius: 14px !important;
+    background: var(--v-sub) !important;
+}
+/* Adapt synthetic chart PNGs seamlessly when Dark theme is toggled */
+.dark .vtf-chart-img img {
+    filter: invert(0.925) hue-rotate(180deg) saturate(1.15);
+    border-radius: 10px;
 }
 .gr-box, .gr-panel, .block, .form {
-    background-color: #FFFFFF !important;
-    border-color: #DCE3F0 !important;
+    background-color: var(--v-card) !important;
+    border-color: var(--v-border) !important;
 }
 input, textarea, select {
-    background-color: #FFFFFF !important;
-    color: #0F172A !important;
-    border-color: #CBD5E1 !important;
+    background-color: var(--v-sub) !important;
+    color: var(--v-ink) !important;
+    border-color: var(--v-border) !important;
 }
 button.primary {
     background: linear-gradient(135deg, #4F46E5 0%, #2563EB 100%) !important;
@@ -121,40 +207,43 @@ button.primary:hover {
     background: linear-gradient(135deg, #4338CA 0%, #1D4ED8 100%) !important;
 }
 button.vtf-sample-btn {
-    background: #ECFEFF !important;
-    color: #0369A1 !important;
-    border: 1px solid #7DD3FC !important;
+    background: var(--v-sample-bg) !important;
+    color: var(--v-sample-ink) !important;
+    border: 1px solid var(--v-sample-border) !important;
     font-weight: 600 !important;
 }
-button.vtf-sample-btn:hover {
-    background: #E0F2FE !important;
+button.vtf-theme-btn {
+    background: var(--v-tint) !important;
+    color: var(--v-ink) !important;
+    border: 1px solid var(--v-border) !important;
+    font-weight: 600 !important;
 }
 .vtf-samples-wrap {
-    background: #F8FAFC !important;
-    border: 1px solid #DCE3F0 !important;
+    background: var(--v-sub) !important;
+    border: 1px solid var(--v-border) !important;
     border-radius: 14px;
     padding: 12px;
     margin-top: 6px;
 }
 .tab-nav button {
-    color: #475569 !important;
+    color: var(--v-muted) !important;
     background: transparent !important;
     font-weight: 500 !important;
 }
 .tab-nav button.selected {
-    color: #4F46E5 !important;
-    border-bottom: 2px solid #4F46E5 !important;
+    color: var(--v-primary) !important;
+    border-bottom: 2px solid var(--v-primary) !important;
     font-weight: 700 !important;
 }
 table, td {
-    background-color: #FFFFFF !important;
-    color: #0F172A !important;
-    border-color: #E2E8F0 !important;
+    background-color: var(--v-card) !important;
+    color: var(--v-ink) !important;
+    border-color: var(--v-border) !important;
 }
 th {
-    background-color: #EEF2FF !important;
-    color: #1E1B4B !important;
-    border-color: #C7D2FE !important;
+    background-color: var(--v-th-bg) !important;
+    color: var(--v-th-ink) !important;
+    border-color: var(--v-border) !important;
 }
 """
 
@@ -163,6 +252,23 @@ VIBRANT_THEME = gr.themes.Soft(
     secondary_hue="cyan",
     neutral_hue="slate",
 )
+
+TOGGLE_THEME_JS = """
+() => {
+    const root = document.documentElement;
+    const body = document.body;
+    const isDark = root.classList.contains('dark') || body.classList.contains('dark');
+    if (isDark) {
+        root.classList.remove('dark');
+        body.classList.remove('dark');
+    } else {
+        root.classList.add('dark');
+        body.classList.add('dark');
+    }
+    try { sessionStorage.setItem('vtf_theme_chosen', '1'); } catch (e) {}
+    return [];
+}
+"""
 
 
 @_gpu_decorator
@@ -555,12 +661,15 @@ with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
     active_dir = gr.State(DEFAULT_OUT)
     samples_open = gr.State(False)
 
-    gr.HTML(
-        "<div class='vtf-banner'>"
-        "<h1>Visual Task Factory: ChartTrap Twins &amp; Photo Analyzer</h1>"
-        "<p>Upload any chart or photo for instant visual inspection &amp; trap auditing, or explore verified ChartTrap Twin pairs.</p>"
-        "</div>"
-    )
+    with gr.Row():
+        gr.HTML(
+            "<div class='vtf-banner'>"
+            "<h1>Visual Task Factory: ChartTrap Twins &amp; Photo Analyzer</h1>"
+            "<p>Upload any chart or photo for instant visual inspection &amp; trap auditing, or explore verified ChartTrap Twin pairs.</p>"
+            "</div>"
+        )
+    with gr.Row():
+        theme_btn = gr.Button("Toggle Dark / Light Theme", elem_classes=["vtf-theme-btn"], size="sm")
 
     with gr.Tabs():
         with gr.Tab("Upload & Analyze Photo"):
@@ -573,6 +682,7 @@ with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
                 label="Input Photo / Chart",
                 height=380,
                 sources=["upload", "clipboard"],
+                elem_classes=["vtf-upload-box"],
             )
             with gr.Row():
                 upload_question = gr.Textbox(
@@ -636,8 +746,8 @@ with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
                 )
 
             with gr.Row():
-                img_left = gr.Image(value=_init_img_a, label=_init_lbl_a, type="pil", interactive=False)
-                img_right = gr.Image(value=_init_img_b, label=_init_lbl_b, visible=_init_vis_b, type="pil", interactive=False)
+                img_left = gr.Image(value=_init_img_a, label=_init_lbl_a, type="pil", interactive=False, elem_classes=["vtf-chart-img"])
+                img_right = gr.Image(value=_init_img_b, label=_init_lbl_b, visible=_init_vis_b, type="pil", interactive=False, elem_classes=["vtf-chart-img"])
 
             task_details = gr.Markdown(_init_task_md)
 
@@ -674,13 +784,14 @@ with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
             gr.Markdown("Can you spot truncated, dual-axis, and inverted-axis traps? Pick a task, read the chart, and test your answer.")
             quiz_dd = gr.Dropdown(choices=_init_quiz_choices, value=_init_quiz_choices[0][1], label="Choose a Chart Task")
             with gr.Row():
-                quiz_img = gr.Image(value=_init_quiz_img, label="Chart", type="pil", interactive=False, scale=2)
+                quiz_img = gr.Image(value=_init_quiz_img, label="Chart", type="pil", interactive=False, scale=2, elem_classes=["vtf-chart-img"])
                 with gr.Column(scale=1):
                     quiz_prompt = gr.Markdown(_init_quiz_prompt)
                     quiz_ans = gr.Textbox(label="Your Answer", placeholder="Enter number or category...")
                     quiz_btn = gr.Button("Check Answer", variant="primary")
                     quiz_feedback = gr.Markdown("")
 
+    theme_btn.click(fn=None, inputs=None, outputs=None, js=TOGGLE_THEME_JS)
     samples_toggle_btn.click(
         fn=toggle_samples,
         inputs=[samples_open],
@@ -717,4 +828,4 @@ if __name__ == "__main__":
         _cur = os.environ.get(_k, "")
         _extra = "127.0.0.1,localhost"
         os.environ[_k] = f"{_cur},{_extra}".strip(",") if _cur else _extra
-    demo.launch(theme=VIBRANT_THEME, css=VIBRANT_CSS)
+    demo.launch(theme=VIBRANT_THEME, css=VIBRANT_CSS, head=DEFAULT_LIGHT_HEAD)

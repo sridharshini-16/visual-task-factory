@@ -11,8 +11,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 W, H, DPI = 800, 540, 100
-BG, GRID, INK = "#FEF3E2", "#E6C9A8", "#3D2817"
-COLORS = ["#7A5A3A", "#2E6F95", "#C8553D", "#5B8E55", "#8E5BA0", "#D4A017", "#3FA7A0", "#A0A0A0"]
+BG, GRID, INK = "#F8FAFC", "#DCE3F0", "#0F172A"
+COLORS = ["#4F46E5", "#0EA5E9", "#F43F5E", "#10B981", "#8B5CF6", "#F59E0B", "#06B6D4", "#64748B"]
 
 THEMES = [
     dict(

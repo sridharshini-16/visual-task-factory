@@ -42,7 +42,7 @@ From seed `2026` (`64` tasks, `20` twin pairs + `24` singles):
 - **Max Pixel Round-Trip Error:** `1.09 px` (limit: `2.0 px`, `1.0 pp` for pies).
 - **Auto-Rejected & Regenerated:** `14` items rejected during generation (e.g., occluded line markers, rounding edge cases) and logged in `output/validation/rejects.log`.
 - **Mutation Testing:** `64/64` wrong-answer mutants + `64/64` wrong-data mutants killed (`100%` kill rate).
-- **Same-Seed Repeatability:** `True` (byte-identical SHA-256 `9ae85bd7d43c1052...`).
+- **Same-Seed Repeatability:** `True` (byte-identical SHA-256 `f842417775e15419...`).
 
 ## Model Evaluation Findings (`--models`)
 Evaluated deterministic baselines (`n=64`) and two local Ollama vision-language models on a balanced fixed 16-task subset (`n=16` covering all 6 chart types and all 3 traps):
@@ -51,8 +51,8 @@ Evaluated deterministic baselines (`n=64`) and two local Ollama vision-language 
 |---|---:|---:|---:|---:|---:|
 | `pixel-calibrated` | 64 | 100.0% | 100.0% | 100.0% | 0.000 |
 | `pixel-naive` | 64 | 79.7% | 100.0% | 35.0% | 0.650 |
-| `ollama:qwen3.5:0.8b` | 16 | 50.0% | 60.0% | 40.0% | 0.200 |
-| `ollama:qwen3.5:2b` | 16 | 68.8% | 80.0% | 40.0% | 0.400 |
+| `ollama:qwen3.5:0.8b` | 16 | 56.2% | 60.0% | 40.0% | 0.200 |
+| `ollama:qwen3.5:2b` | 16 | 81.2% | 100.0% | 60.0% | 0.400 |
 
 See `FINDINGS.md` for full breakdowns by chart type, question type, and visual trap. Re-run with local or API models:
 ```bash
@@ -63,17 +63,17 @@ python run.py --models ollama:qwen3.5:0.8b ollama:qwen3.5:2b --eval-limit 16
 ```bash
 pytest -v
 ```
-All 7 tests in `tests/test_pipeline.py` cover determinism, 100% calibrated decidability, inverted-axis traps, 100% mutation kill rate, response parsing, HTML UI rendering, and photo analyzer telemetry.
+All 8 tests in `tests/test_pipeline.py` cover determinism, 100% calibrated decidability, inverted-axis traps, 100% mutation kill rate, response parsing, HTML UI rendering, Light/Dark theme support, and photo analyzer telemetry.
 
 ## Repository Layout
 - `run.py` — End-to-end CLI pipeline, verification, determinism check, evaluation, and HTML report builder.
-- `app.py` — Interactive Gradio 6 web app (Soft Nude UI combo with reusable Photo Analyzer).
+- `app.py` — Interactive Gradio 6 web app (Vibrant Indigo-Teal UI combo with Light default + Dark theme toggle, collapsible sample charts, and reusable Photo Analyzer).
 - `vtf/analyzer.py` — Reusable image/chart visual analyzer (pixel telemetry + local Ollama VLM report & `.md` export).
 - `vtf/gen.py` — Seeded chart spec builder and deterministic Matplotlib renderer.
 - `vtf/verify.py` — AI-free schema, label-overlap, pure-Python recomputation, pixel round-trip, and mutation verifier.
 - `vtf/pipeline.py` — Twin pair & single task assembly with rejection logging and distortion metrics.
 - `vtf/evaluate.py` — Deterministic baselines (`pixel-calibrated`, `pixel-naive`) and VLM providers (`ollama`, `anthropic`, `openai`).
-- `vtf/report.py` — Self-contained static Soft Nude HTML gallery (`output/index.html`).
+- `vtf/report.py` — Self-contained static Vibrant Indigo-Teal HTML gallery (`output/index.html`) with Dark/Light toggle.
 - `make_findings.py` — Regenerates `FINDINGS.md` directly from `output/validation/*.json`.
 - `make_deck.py` — Generates `docs/Visual_Task_Factory_Deck.pdf` (`< 5 MB`).
 - `TECHNICAL.md`, `FINDINGS.md`, `WALKTHROUGH.md`, `SUBMISSION.md`, `tests/test_pipeline.py`.

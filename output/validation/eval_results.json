@@ -71,20 +71,20 @@
   },
   "ollama:qwen3.5:0.8b": {
     "evaluated_tasks": 16,
-    "accuracy": 0.5,
+    "accuracy": 0.562,
     "by": {
       "chart": {
-        "bar": 0.333,
+        "bar": 0.0,
         "dual": 0.0,
         "grouped": 1.0,
-        "line": 0.6,
-        "pie": 0.0,
+        "line": 0.8,
+        "pie": 0.5,
         "stacked": 1.0
       },
       "qtype": {
         "argmax_total": 1.0,
         "diff": 0.0,
-        "kth": 0.0,
+        "kth": 0.5,
         "largest_increase": 1.0,
         "lookup": 0.667,
         "ratio": 0.0
@@ -92,7 +92,7 @@
       "trap": {
         "dual_axis_truncated": 0.0,
         "inverted_axis": 0.0,
-        "none": 0.545,
+        "none": 0.636,
         "truncated_axis": 0.667
       }
     },
@@ -102,33 +102,33 @@
   },
   "ollama:qwen3.5:2b": {
     "evaluated_tasks": 16,
-    "accuracy": 0.688,
+    "accuracy": 0.812,
     "by": {
       "chart": {
         "bar": 0.667,
-        "dual": 0.5,
-        "grouped": 0.667,
+        "dual": 1.0,
+        "grouped": 1.0,
         "line": 0.8,
         "pie": 0.5,
         "stacked": 1.0
       },
       "qtype": {
         "argmax_total": 1.0,
-        "diff": 0.5,
+        "diff": 1.0,
         "kth": 1.0,
         "largest_increase": 1.0,
-        "lookup": 0.667,
+        "lookup": 0.778,
         "ratio": 0.0
       },
       "trap": {
         "dual_axis_truncated": 1.0,
         "inverted_axis": 0.0,
-        "none": 0.818,
-        "truncated_axis": 0.333
+        "none": 0.909,
+        "truncated_axis": 0.667
       }
     },
-    "faithful_acc": 0.8,
-    "trap_acc": 0.4,
+    "faithful_acc": 1.0,
+    "trap_acc": 0.6,
     "trap_susceptibility_index": 0.4
   }
 }
