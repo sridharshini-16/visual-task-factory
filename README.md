@@ -2,30 +2,76 @@
 
 Synthetic chart question-answering tasks where **every answer is computed from seeded data and independently verified from the image's pixels, with no AI judge**.
 
-**Practical problem:** dashboards and reports routinely use truncated axes and dual axes. Models (and people) misread magnitudes from them. We generate matched pairs to measure exactly that.
+**Practical problem:** Real-world dashboards and reports routinely use truncated Y-axes, mismatched dual axes, and inverted scales. Both humans and vision AI models misread magnitudes from them while still scoring well on standard clean charts.
 
-## Unique feature: Twin Trap Pairs + pixel round-trip verification
-- Each pair has the same data and the same question, rendered once faithfully and once with a trap (truncated axis, or a truncated right axis on a dual-axis chart). The score gap is the **Trap Susceptibility Index** (faithful accuracy minus trap accuracy).
-- Every image is checked by recovering the chart data from pixels alone (bar/segment/marker/wedge detection) and confirming it matches the spec and decides the answer.
+## Unique Feature: Twin Trap Pairs + Pixel Round-Trip Proof
+- **Twin Trap Pairs:** Each pair renders the exact same seeded data and exact same question twice — once faithfully (zero-based standard axis) and once with a calibrated visual trap (`truncated_axis`, `dual_axis_truncated`, or `inverted_axis`). The accuracy gap (`faithful_acc - trap_acc`) defines the **Trap Susceptibility Index (TSI)**.
+- **AI-Free Pixel Round-Trip Verification:** Every image is verified by recovering the chart values directly from its PNG pixels (`<= 2.0 px`, or `<= 1.0 pp` for pies), confirming non-overlapping labels, recomputing the answer in pure Python, and proving the image alone decides the ground-truth answer.
 
-## Run (one command)
-```
+## Quickstart (One Command)
+```bash
 pip install -r requirements.txt
-python run.py            # or: docker build -t vtf . && docker run --rm -v $PWD/output:/app/output vtf
+python run.py
 ```
-Defaults: seed 2026, 20 twin pairs + 24 singles = 64 tasks. Options: `--seed --pairs --singles --out --models`.
-Exit code is non-zero if determinism or mutation testing fails. Open `output/index.html` for the gallery UI (Caffe Latte palette).
+Docker:
+```bash
+docker build -t vtf .
+docker run --rm -v ${PWD}/output:/app/output vtf
+```
+Defaults: `--seed 2026 --pairs 20 --singles 24` (`64` tasks). Exit code is non-zero if determinism or mutation testing fails.
 
-## What is generated
-Charts: bar, grouped, stacked, line, dual-axis, pie. Question types: lookup, highest/lowest, k-th highest, difference, ratio, total, category total, share, largest increase. Labeled (exact) and unlabeled (tolerance) variants. No network access or credentials needed.
+## UI Combo (Caffe Latte Palette)
+Both UIs share the unified Caffe Latte palette (`#FEF3E2`, `#E6C9A8`, `#B8946F`, `#7A5A3A`, `#3D2817`):
+1. **Static Gallery (`output/index.html`):** Generated automatically by `run.py` with summary cards, model & breakdown tables, trap/chart filter chips, and side-by-side Twin Pair comparison cards.
+2. **Interactive Gradio Explorer (`app.py`):** Launch with `python app.py` for 4 interactive tabs:
+   - *Twin Trap Pairs & Task Explorer* (side-by-side inspection + distortion & pixel round-trip diagnostics)
+   - *Model Findings & Validation* (full reader/VLM comparison & breakdowns)
+   - *Generate & Verify Custom Dataset* (live custom-seed generation + mutation & determinism checks)
+   - *Try-It-Yourself Quiz* (interactive chart QA challenge against `pixel-calibrated` and `pixel-naive`)
 
-## Validation (see `output/validation/` and `FINDINGS.md`)
-1. Schema check. 2. Independent pure-Python answer recomputation. 3. Pixel round-trip (max error 2 px, 1 pp for pies) and answer decidability from the image. 4. Duplicate filtering. 5. Mutation testing (wrong answers and wrong data must be rejected). 6. Same-seed re-run must be byte-identical. Failures are regenerated and logged with reasons in `rejects.log`.
+## What Is Generated
+- **Charts (6):** `bar`, `grouped`, `stacked`, `line`, `dual` (bar + line), `pie` (labeled exact & unlabeled tolerance variants).
+- **Question Types (11):** `lookup`, `argmax`, `argmin`, `kth`, `diff`, `ratio`, `total`, `largest_increase`, `cat_total`, `argmax_total`, `share`.
+- **Visual Traps (3):** `truncated_axis`, `dual_axis_truncated`, `inverted_axis`.
+- Zero external network access or credentials are needed for generation, verification, or testing.
 
-## Layout
-`vtf/gen.py` generator, `vtf/verify.py` verifier and mutation tests, `vtf/evaluate.py` evaluation harness, `vtf/report.py` UI, `run.py` entry point, `make_findings.py` writes `FINDINGS.md`, `TECHNICAL.md` design notes.
+## Validation Evidence (`output/validation/` & `FINDINGS.md`)
+From seed `2026` (`64` tasks, `20` twin pairs + `24` singles):
+- **Schema + Pure-Python Recomputation + Decidability:** `64/64` pass (`pixel-calibrated` ceiling = `100.0%`).
+- **Max Pixel Round-Trip Error:** `1.09 px` (limit: `2.0 px`, `1.0 pp` for pies).
+- **Auto-Rejected & Regenerated:** `14` items rejected during generation (e.g., occluded line markers, rounding edge cases) and logged in `output/validation/rejects.log`.
+- **Mutation Testing:** `64/64` wrong-answer mutants + `64/64` wrong-data mutants killed (`100%` kill rate).
+- **Same-Seed Repeatability:** `True` (byte-identical SHA-256 `9ae85bd7d43c1052...`).
 
-## Honest limits
-- No commercial vision model was evaluated by the author (no API key in the build environment). Included baselines are non-AI readers. The optional Anthropic provider (`--models anthropic:<model-id>`, needs `ANTHROPIC_API_KEY`) is written but untested.
-- Docker was not available in the build environment, so the Dockerfile is untested; the pipeline was run with Python 3.12.
-- Walkthrough video and PDF deck are not included and must be recorded/made separately.
+## Model Evaluation Findings (`--models`)
+Evaluated deterministic baselines (`n=64`) and two local Ollama vision-language models on a balanced fixed 16-task subset (`n=16` covering all 6 chart types and all 3 traps):
+
+| Reader / Model | Tasks | Overall | Faithful Twins | Trap Twins | Trap Susceptibility Index |
+|---|---:|---:|---:|---:|---:|
+| `pixel-calibrated` | 64 | 100.0% | 100.0% | 100.0% | 0.000 |
+| `pixel-naive` | 64 | 79.7% | 100.0% | 35.0% | 0.650 |
+| `ollama:qwen3.5:0.8b` | 16 | 50.0% | 60.0% | 40.0% | 0.200 |
+| `ollama:qwen3.5:2b` | 16 | 68.8% | 80.0% | 40.0% | 0.400 |
+
+See `FINDINGS.md` for full breakdowns by chart type, question type, and visual trap. Re-run with local or API models:
+```bash
+python run.py --models ollama:qwen3.5:0.8b ollama:qwen3.5:2b --eval-limit 16
+```
+
+## Automated Tests
+```bash
+pytest -v
+```
+All 6 tests in `tests/test_pipeline.py` cover determinism, 100% calibrated decidability, inverted-axis traps, 100% mutation kill rate, response parsing, and HTML UI rendering.
+
+## Repository Layout
+- `run.py` — End-to-end CLI pipeline, verification, determinism check, evaluation, and HTML report builder.
+- `app.py` — Interactive Gradio 6 web app (Caffe Latte UI combo).
+- `vtf/gen.py` — Seeded chart spec builder and deterministic Matplotlib renderer.
+- `vtf/verify.py` — AI-free schema, label-overlap, pure-Python recomputation, pixel round-trip, and mutation verifier.
+- `vtf/pipeline.py` — Twin pair & single task assembly with rejection logging and distortion metrics.
+- `vtf/evaluate.py` — Deterministic baselines (`pixel-calibrated`, `pixel-naive`) and VLM providers (`ollama`, `anthropic`, `openai`).
+- `vtf/report.py` — Self-contained static Caffe Latte HTML gallery (`output/index.html`).
+- `make_findings.py` — Regenerates `FINDINGS.md` directly from `output/validation/*.json`.
+- `make_deck.py` — Generates `docs/Visual_Task_Factory_Deck.pdf` (`< 5 MB`).
+- `TECHNICAL.md`, `FINDINGS.md`, `WALKTHROUGH.md`, `SUBMISSION.md`, `tests/test_pipeline.py`.

@@ -1,24 +1,64 @@
 # Findings
 
-Seed 2026, 64 tasks (20 faithful/trap twin pairs + singles). All numbers come from `output/validation/*.json`.
+Seed `2026`, `64` verified tasks (`20` faithful/trap twin pairs + `24` singles). All metrics below are generated directly from `output/validation/*.json`.
 
-**Scope note:** no commercial vision model was run in the build environment (no API key available). The rows below are two deterministic non-AI readers. Real model results can be added with `python run.py --models anthropic:<model-id>` (harness included, untested here).
+## Model & Baseline Summary
 
-| Reader | Overall | Faithful twins | Trap twins | Trap Susceptibility Index |
-|---|---|---|---|---|
-| pixel-calibrated | 98.4% | 100.0% | 100.0% | 0.00 |
-| pixel-naive | 78.1% | 100.0% | 35.0% | 0.65 |
+| Reader / Model | Tasks Evaluated | Overall | Faithful Twins | Trap Twins | Trap Susceptibility Index |
+|---|---:|---:|---:|---:|---:|
+| `pixel-calibrated` | 64 | 100.0% | 100.0% | 100.0% | 0.000 |
+| `pixel-naive` | 64 | 79.7% | 100.0% | 35.0% | 0.650 |
+| `ollama:qwen3.5:0.8b` | 16 | 50.0% | 60.0% | 40.0% | 0.200 |
+| `ollama:qwen3.5:2b` | 16 | 68.8% | 80.0% | 40.0% | 0.400 |
 
-## What the data says
+## Breakdown by Chart Type, Question Type, and Trap
 
-- `pixel-calibrated` (reads axes correctly) is the ceiling: 98.4%, so the images themselves decide the answers. Its single miss (S001) is an exact sum on a labeled bar chart where one bar is off by 1 px; a reader of the printed labels would be exact, so the 0-tolerance task was kept.
-- `pixel-naive` assumes bars/lines start at zero. It stays at 100.0% on faithful twins but falls to 35.0% on trap twins: the trap, not the question, causes the failure (Trap Susceptibility Index 0.65).
-- By question type for the naive reader: argmax 100%, argmax_total 100%, cat_total 100%, diff 83%, kth 100%, lookup 67%, ratio 78%, total 0%. Ranking questions (argmax, kth) survive a truncated axis; magnitude questions (lookup, diff, ratio) break.
-- By trap: dual_axis_truncated 0%, none 98%, truncated_axis 47%. The dual-axis trap is the most damaging.
+### By Chart Type
 
-## Validation evidence
+| Category | `pixel-calibrated` | `pixel-naive` | `ollama:qwen3.5:0.8b` | `ollama:qwen3.5:2b` |
+|---|---:|---:|---:|---:|
+| `bar` | 100.0% | 72.7% | 33.3% | 66.7% |
+| `dual` | 100.0% | 81.8% | 0.0% | 50.0% |
+| `grouped` | 100.0% | 72.7% | 100.0% | 66.7% |
+| `line` | 100.0% | 73.7% | 60.0% | 80.0% |
+| `pie` | 100.0% | 100.0% | 0.0% | 50.0% |
+| `stacked` | 100.0% | 100.0% | 100.0% | 100.0% |
 
-- Rejected and regenerated during generation: 10 (reasons in `output/validation/rejects.log`, mostly pixel round-trip failures such as markers hidden behind bars).
-- Max pixel round-trip error across final tasks: 1.41 (tolerance 2 px; 1 pp for pies).
-- Mutation testing: 64/64 wrong-answer mutants and 64/64 wrong-data mutants rejected.
-- Re-run with the same seed is byte-identical: True (digest `f63591027f0b8e14...`).
+### By Question Type
+
+| Category | `pixel-calibrated` | `pixel-naive` | `ollama:qwen3.5:0.8b` | `ollama:qwen3.5:2b` |
+|---|---:|---:|---:|---:|
+| `argmax` | 100.0% | 60.0% | - | - |
+| `argmax_total` | 100.0% | 100.0% | 100.0% | 100.0% |
+| `argmin` | 100.0% | 100.0% | - | - |
+| `cat_total` | 100.0% | 100.0% | - | - |
+| `diff` | 100.0% | 81.0% | 0.0% | 50.0% |
+| `kth` | 100.0% | 100.0% | 0.0% | 100.0% |
+| `largest_increase` | 100.0% | 100.0% | 100.0% | 100.0% |
+| `lookup` | 100.0% | 66.7% | 66.7% | 66.7% |
+| `ratio` | 100.0% | 81.8% | 0.0% | 0.0% |
+| `share` | 100.0% | 100.0% | - | - |
+
+### By Visual Trap
+
+| Category | `pixel-calibrated` | `pixel-naive` | `ollama:qwen3.5:0.8b` | `ollama:qwen3.5:2b` |
+|---|---:|---:|---:|---:|
+| `dual_axis_truncated` | 100.0% | 50.0% | 0.0% | 100.0% |
+| `inverted_axis` | 100.0% | 0.0% | 0.0% | 0.0% |
+| `none` | 100.0% | 100.0% | 54.5% | 81.8% |
+| `truncated_axis` | 100.0% | 41.7% | 66.7% | 33.3% |
+
+## Key Analytical Takeaways
+
+- **Image decidability ceiling (`pixel-calibrated`):** `100.0%` across all 64 tasks (max pixel round-trip error `1.09 px`, below the 2.0 px / 1.0 pp threshold).
+- **Zero-baseline trap vulnerability (`pixel-naive`):** drops from `100.0%` on faithful twins to `35.0%` on trap twins (Trap Susceptibility Index `0.650`).
+- **Trap hierarchy:** `inverted_axis` (`0.0%` for naive) breaks both ranking and magnitude questions; `truncated_axis` and `dual_axis_truncated` break lookup/ratio/diff while leaving pure ranking (`argmax`, `kth`) intact.
+- **Vision AI (`ollama:qwen3.5:0.8b`):** `50.0%` overall on `n=16` tasks (Faithful `60.0%` vs Trap `40.0%`, TSI `0.200`).
+- **Vision AI (`ollama:qwen3.5:2b`):** `68.8%` overall on `n=16` tasks (Faithful `80.0%` vs Trap `40.0%`, TSI `0.400`).
+
+## Validation Evidence
+
+- Rejected and regenerated during build: `14` (logged with reasons in `output/validation/rejects.log`).
+- Max pixel round-trip error across final tasks: `1.09` (tolerance 2.0 px; 1.0 pp for pies).
+- Mutation testing: `64/64` wrong-answer mutants and `64/64` wrong-data mutants killed (`100%`).
+- Same-seed repeatability: `True` (SHA-256 `9ae85bd7d43c1052...`).

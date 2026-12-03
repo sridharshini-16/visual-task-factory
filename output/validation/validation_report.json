@@ -2,9 +2,9 @@
   "seed": 2026,
   "tasks": 64,
   "twin_pairs": 20,
-  "rejected_and_regenerated": 10,
+  "rejected_and_regenerated": 14,
   "all_final_tasks_pass": true,
-  "max_pixel_error": 1.41,
+  "max_pixel_error": 1.09,
   "mutation_testing": {
     "answer_mutants": 64,
     "answer_killed": 64,
@@ -13,5 +13,5 @@
     "kill_rate": 1.0
   },
   "deterministic_rerun_identical": true,
-  "output_digest": "f63591027f0b8e14b570efe85e5fc568535fc570cfadd60d505fb73367a48a93"
+  "output_digest": "9ae85bd7d43c1052ccc50e0c54a3b4e7d2dba6c869e035b72bda944038c55385"
 }
