@@ -20,10 +20,11 @@ docker run --rm -v ${PWD}/output:/app/output vtf
 ```
 Defaults: `--seed 2026 --pairs 20 --singles 24` (`64` tasks). Exit code is non-zero if determinism or mutation testing fails.
 
-## UI Combo (Caffe Latte Palette)
-Both UIs share the unified Caffe Latte palette (`#FEF3E2`, `#E6C9A8`, `#B8946F`, `#7A5A3A`, `#3D2817`):
+## UI Combo (Soft Nude Palette)
+Both UIs share the unified Soft Nude palette (`#FAF5F0`, `#F2E6DC`, `#DFCBBF`, `#A68474`, `#4A372E`):
 1. **Static Gallery (`output/index.html`):** Generated automatically by `run.py` with summary cards, model & breakdown tables, trap/chart filter chips, and side-by-side Twin Pair comparison cards.
-2. **Interactive Gradio Explorer (`app.py`):** Launch with `python app.py` for 4 interactive tabs:
+2. **Interactive Gradio Explorer & Photo Analyzer (`app.py`):** Launch with `python app.py` for 5 interactive tabs:
+   - *Upload & Analyze Photo* (reusable photo/chart analyzer with live loading spinner, pixel telemetry, local Ollama VLM description & trap audit displayed below the image, plus `.md` report download)
    - *Twin Trap Pairs & Task Explorer* (side-by-side inspection + distortion & pixel round-trip diagnostics)
    - *Model Findings & Validation* (full reader/VLM comparison & breakdowns)
    - *Generate & Verify Custom Dataset* (live custom-seed generation + mutation & determinism checks)
@@ -62,16 +63,17 @@ python run.py --models ollama:qwen3.5:0.8b ollama:qwen3.5:2b --eval-limit 16
 ```bash
 pytest -v
 ```
-All 6 tests in `tests/test_pipeline.py` cover determinism, 100% calibrated decidability, inverted-axis traps, 100% mutation kill rate, response parsing, and HTML UI rendering.
+All 7 tests in `tests/test_pipeline.py` cover determinism, 100% calibrated decidability, inverted-axis traps, 100% mutation kill rate, response parsing, HTML UI rendering, and photo analyzer telemetry.
 
 ## Repository Layout
 - `run.py` — End-to-end CLI pipeline, verification, determinism check, evaluation, and HTML report builder.
-- `app.py` — Interactive Gradio 6 web app (Caffe Latte UI combo).
+- `app.py` — Interactive Gradio 6 web app (Soft Nude UI combo with reusable Photo Analyzer).
+- `vtf/analyzer.py` — Reusable image/chart visual analyzer (pixel telemetry + local Ollama VLM report & `.md` export).
 - `vtf/gen.py` — Seeded chart spec builder and deterministic Matplotlib renderer.
 - `vtf/verify.py` — AI-free schema, label-overlap, pure-Python recomputation, pixel round-trip, and mutation verifier.
 - `vtf/pipeline.py` — Twin pair & single task assembly with rejection logging and distortion metrics.
 - `vtf/evaluate.py` — Deterministic baselines (`pixel-calibrated`, `pixel-naive`) and VLM providers (`ollama`, `anthropic`, `openai`).
-- `vtf/report.py` — Self-contained static Caffe Latte HTML gallery (`output/index.html`).
+- `vtf/report.py` — Self-contained static Soft Nude HTML gallery (`output/index.html`).
 - `make_findings.py` — Regenerates `FINDINGS.md` directly from `output/validation/*.json`.
 - `make_deck.py` — Generates `docs/Visual_Task_Factory_Deck.pdf` (`< 5 MB`).
 - `TECHNICAL.md`, `FINDINGS.md`, `WALKTHROUGH.md`, `SUBMISSION.md`, `tests/test_pipeline.py`.

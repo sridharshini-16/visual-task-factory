@@ -1,4 +1,4 @@
-"""Interactive Gradio App for Visual Task Factory: ChartTrap Twins (Caffe Latte UI)."""
+"""Interactive Gradio App for Visual Task Factory: ChartTrap Twins & Photo Analyzer (Soft Nude UI)."""
 import hashlib
 import json
 import os
@@ -8,7 +8,7 @@ import tempfile
 import gradio as gr
 from PIL import Image
 
-from vtf import evaluate, pipeline, report, verify
+from vtf import analyzer, evaluate, pipeline, report, verify
 
 try:
     import spaces
@@ -19,34 +19,36 @@ except ImportError:
 
 DEFAULT_OUT = "output"
 
-CAFFE_LATTE_CSS = """
+SOFT_NUDE_CSS = """
 :root {
-    --latte-cream: #FEF3E2;
-    --latte-foam: #E6C9A8;
-    --latte-caramel: #B8946F;
-    --latte-roast: #7A5A3A;
-    --latte-espresso: #3D2817;
+    --nude-silk: #FAF5F0;
+    --nude-cream: #F2E6DC;
+    --nude-sand: #DFCBBF;
+    --nude-taupe: #A68474;
+    --nude-cocoa: #4A372E;
+    --nude-rose: #C47B6B;
 }
 body, .gradio-container {
-    background-color: #FEF3E2 !important;
-    color: #3D2817 !important;
+    background-color: #FAF5F0 !important;
+    color: #4A372E !important;
     font-family: system-ui, -apple-system, sans-serif !important;
 }
 .vtf-banner {
-    background: #3D2817;
-    color: #FEF3E2;
+    background: linear-gradient(135deg, #4A372E 0%, #6B4F43 100%);
+    color: #FAF5F0;
     padding: 22px 26px;
-    border-radius: 16px;
-    margin-bottom: 12px;
+    border-radius: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(74, 55, 46, 0.08);
 }
 .vtf-banner h1 {
     margin: 0 0 6px 0;
-    color: #FEF3E2 !important;
+    color: #FAF5F0 !important;
     font-size: 26px;
 }
 .vtf-banner p {
     margin: 0;
-    color: #E6C9A8 !important;
+    color: #F2E6DC !important;
 }
 .vtf-swatches {
     display: flex;
@@ -58,44 +60,81 @@ body, .gradio-container {
     height: 24px;
     border-radius: 6px;
     display: inline-block;
-    border: 1px solid #B8946F;
+    border: 1px solid rgba(250, 245, 240, 0.45);
+}
+.vtf-loading-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #F2E6DC;
+    border: 1px solid #DFCBBF;
+    border-left: 5px solid #A68474;
+    color: #4A372E;
+    padding: 16px 20px;
+    border-radius: 14px;
+    margin: 10px 0;
+    font-weight: 500;
+}
+.vtf-spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid #DFCBBF;
+    border-top-color: #A68474;
+    border-radius: 50%;
+    animation: vtf-spin 0.85s linear infinite;
+    flex-shrink: 0;
+}
+@keyframes vtf-spin {
+    to { transform: rotate(360deg); }
+}
+.vtf-report-card {
+    background: #F2E6DC;
+    border: 1px solid #DFCBBF;
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-top: 8px;
 }
 button.primary {
-    background: #7A5A3A !important;
-    color: #FEF3E2 !important;
-    border-color: #7A5A3A !important;
+    background: #A68474 !important;
+    color: #FAF5F0 !important;
+    border-color: #A68474 !important;
 }
 button.primary:hover {
-    background: #3D2817 !important;
+    background: #8B6B5C !important;
+}
+.tab-nav button.selected {
+    color: #4A372E !important;
+    border-bottom-color: #A68474 !important;
+    font-weight: 600 !important;
 }
 """
 
-CAFFE_LATTE_THEME = gr.themes.Soft(
+SOFT_NUDE_THEME = gr.themes.Soft(
     primary_hue=gr.themes.Color(
-        c50="#FEF3E2",
-        c100="#F7E5CB",
-        c200="#E6C9A8",
-        c300="#D1AD88",
-        c400="#B8946F",
-        c500="#7A5A3A",
-        c600="#65492E",
-        c700="#503822",
-        c800="#3D2817",
-        c900="#2B1B0F",
-        c950="#1C1109",
+        c50="#FAF5F0",
+        c100="#F2E6DC",
+        c200="#E8D7CA",
+        c300="#DFCBBF",
+        c400="#C4A899",
+        c500="#A68474",
+        c600="#8B6B5C",
+        c700="#705347",
+        c800="#4A372E",
+        c900="#362720",
+        c950="#241914",
     ),
     neutral_hue=gr.themes.Color(
-        c50="#FEF3E2",
-        c100="#F5E4CC",
-        c200="#E6C9A8",
-        c300="#CFAF8B",
-        c400="#B8946F",
-        c500="#7A5A3A",
-        c600="#5E442C",
-        c700="#4A3420",
-        c800="#3D2817",
-        c900="#291A0E",
-        c950="#1A1008",
+        c50="#FAF5F0",
+        c100="#F2E6DC",
+        c200="#E6D6CA",
+        c300="#DFCBBF",
+        c400="#BEA79B",
+        c500="#A68474",
+        c600="#7C6155",
+        c700="#5D473D",
+        c800="#4A372E",
+        c900="#33251F",
+        c950="#1F1612",
     ),
 )
 
@@ -113,6 +152,46 @@ def _manifest(root):
             with open(os.path.join(dp, f), "rb") as fp:
                 h.update(fp.read())
     return h.hexdigest()
+
+
+def analyze_photo_stream(image_path: str, question: str, model_name: str):
+    """Yield a visible Soft Nude loading banner immediately, then output the visual report below the photo."""
+    if not image_path:
+        yield (
+            gr.update(value="", visible=False),
+            gr.update(value="_Upload a photo or chart above to generate its visual analysis report._", visible=True),
+            gr.update(value=None, visible=False),
+        )
+        return
+
+    loading_html = (
+        "<div class='vtf-loading-box'>"
+        "<div class='vtf-spinner'></div>"
+        "<div>"
+        f"<strong>Analyzing photo...</strong> Extracting pixel telemetry and inspecting visual content with <code>{model_name}</code>. "
+        "Your report will appear right below."
+        "</div>"
+        "</div>"
+    )
+    yield (
+        gr.update(value=loading_html, visible=True),
+        gr.update(value="", visible=False),
+        gr.update(value=None, visible=False),
+    )
+
+    try:
+        res = analyzer.analyze_image(image_path, question or "", model_name)
+        yield (
+            gr.update(value="", visible=False),
+            gr.update(value=res["report_md"], visible=True),
+            gr.update(value=res["report_path"], visible=True),
+        )
+    except Exception as exc:
+        yield (
+            gr.update(value="", visible=False),
+            gr.update(value=f"### Analysis Error\nCould not analyze uploaded photo: `{exc}`", visible=True),
+            gr.update(value=None, visible=False),
+        )
 
 
 def run_full_pipeline(seed: int, pairs: int, singles: int, outdir: str):
@@ -445,17 +524,67 @@ with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
 
     gr.HTML(
         "<div class='vtf-banner'>"
-        "<h1>Visual Task Factory: ChartTrap Twins</h1>"
-        "<p>Synthetic chart QA where every answer is computed from seeded data and independently verified from pixels — "
-        "comparing faithful vs trap twin pairs (truncated, dual-axis truncated, inverted-axis) to measure Trap Susceptibility Index.</p>"
+        "<h1>Visual Task Factory: ChartTrap Twins &amp; Photo Analyzer</h1>"
+        "<p>Upload any chart or photo for instant visual inspection &amp; trap auditing, or explore verified ChartTrap Twin pairs "
+        "in a unified Soft Nude interface.</p>"
         "<div class='vtf-swatches'>"
-        "<span style='background:#FEF3E2'></span><span style='background:#E6C9A8'></span>"
-        "<span style='background:#B8946F'></span><span style='background:#7A5A3A'></span>"
-        "<span style='background:#3D2817'></span>"
+        "<span style='background:#FAF5F0'></span><span style='background:#F2E6DC'></span>"
+        "<span style='background:#DFCBBF'></span><span style='background:#A68474'></span>"
+        "<span style='background:#4A372E'></span>"
         "</div></div>"
     )
 
     with gr.Tabs():
+        with gr.Tab("Upload & Analyze Photo"):
+            gr.Markdown(
+                "Upload **any photo, chart, receipt, or diagram** below. Analysis starts automatically on upload "
+                "(or click **Analyze Photo**) and displays the visual description, trap audit, and downloadable report directly underneath."
+            )
+            upload_img = gr.Image(
+                type="filepath",
+                label="Input Photo / Chart",
+                height=380,
+                sources=["upload", "clipboard"],
+            )
+            with gr.Row():
+                upload_question = gr.Textbox(
+                    label="Optional Question About This Photo",
+                    placeholder="e.g. Is the Y-axis truncated? What is the highest value?",
+                    scale=3,
+                )
+                upload_model = gr.Dropdown(
+                    choices=[
+                        ("Qwen 3.5 0.8B (Fast)", "qwen3.5:0.8b"),
+                        ("Qwen 3.5 2B (Detailed)", "qwen3.5:2b"),
+                    ],
+                    value="qwen3.5:0.8b",
+                    label="Vision Model",
+                    scale=1,
+                )
+            analyze_btn = gr.Button("Analyze Photo", variant="primary")
+
+            analysis_loading = gr.HTML(value="", visible=False)
+            analysis_output = gr.Markdown(
+                value="_Upload a photo above to view its visual analysis report and description here._",
+                elem_classes=["vtf-report-card"],
+                visible=True,
+            )
+            analysis_file = gr.File(label="Download Visual Report (.md)", visible=False)
+
+            sample_paths = [
+                p for p in (
+                    os.path.join(DEFAULT_OUT, "images", "P001b.png"),
+                    os.path.join(DEFAULT_OUT, "images", "P005b.png"),
+                )
+                if os.path.exists(p)
+            ]
+            if sample_paths:
+                gr.Examples(
+                    examples=[[p, "Is this chart misleading? Explain the scale and key values.", "qwen3.5:0.8b"] for p in sample_paths],
+                    inputs=[upload_img, upload_question, upload_model],
+                    label="Or Try a Sample Chart",
+                )
+
         with gr.Tab("Twin Trap Pairs & Task Explorer"):
             with gr.Row():
                 filter_dd = gr.Dropdown(
@@ -521,6 +650,18 @@ with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
                     quiz_btn = gr.Button("Check Answer", variant="primary")
                     quiz_feedback = gr.Markdown("")
 
+    upload_img.upload(
+        fn=analyze_photo_stream,
+        inputs=[upload_img, upload_question, upload_model],
+        outputs=[analysis_loading, analysis_output, analysis_file],
+        show_progress="full",
+    )
+    analyze_btn.click(
+        fn=analyze_photo_stream,
+        inputs=[upload_img, upload_question, upload_model],
+        outputs=[analysis_loading, analysis_output, analysis_file],
+        show_progress="full",
+    )
     filter_dd.change(fn=on_filter_change, inputs=[active_dir, filter_dd], outputs=[task_dd, img_left, img_right, task_details])
     task_dd.change(fn=inspect_group, inputs=[active_dir, task_dd], outputs=[img_left, img_right, task_details])
     gen_btn.click(
@@ -540,4 +681,4 @@ if __name__ == "__main__":
         _cur = os.environ.get(_k, "")
         _extra = "127.0.0.1,localhost"
         os.environ[_k] = f"{_cur},{_extra}".strip(",") if _cur else _extra
-    demo.launch(theme=CAFFE_LATTE_THEME, css=CAFFE_LATTE_CSS)
+    demo.launch(theme=SOFT_NUDE_THEME, css=SOFT_NUDE_CSS)

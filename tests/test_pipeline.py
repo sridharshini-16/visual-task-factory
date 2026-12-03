@@ -4,7 +4,7 @@ import json
 import os
 import tempfile
 
-from vtf import evaluate, gen, pipeline, report, verify
+from vtf import analyzer, evaluate, gen, pipeline, report, verify
 
 
 def _build_small(seed=101, pairs=5, singles=8):
@@ -74,4 +74,14 @@ def test_static_html_report_renders():
     out_html = os.path.join(tmp, "index.html")
     report.build(tasks, vres, [["tasks", len(tasks)]], ev_s, "test note", out_html)
     html = open(out_html, encoding="utf-8").read()
-    assert "#FEF3E2" in html and "ChartTrap Twins" in html and "pixel-calibrated" in html
+    assert "#FAF5F0" in html and "ChartTrap Twins" in html and "pixel-calibrated" in html
+
+
+def test_photo_analyzer_telemetry_and_report():
+    tmp, tasks, _, _ = _build_small(seed=42, pairs=1, singles=1)
+    img_path = os.path.join(tmp, tasks[0]["image"])
+    telem = analyzer.compute_image_telemetry(img_path)
+    assert telem["width"] == 800 and telem["height"] == 540
+    assert telem["likely_chart_or_graphic"] is True
+    assert len(telem["dominant_colors"]) == 5
+

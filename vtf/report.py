@@ -1,29 +1,29 @@
-"""Static, self-contained gallery UI (Caffe Latte palette) -> index.html"""
+"""Static, self-contained gallery UI (Soft Nude palette) -> index.html"""
 import json
 
 HTML = r"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Visual Task Factory — ChartTrap Twins</title><style>
-:root{--c1:#FEF3E2;--c2:#E6C9A8;--c3:#B8946F;--c4:#7A5A3A;--c5:#3D2817}
-@media (prefers-color-scheme:dark){:root{--c1:#3D2817;--c2:#4a3320;--c3:#B8946F;--c4:#E6C9A8;--c5:#FEF3E2}}
+:root{--c1:#FAF5F0;--c2:#F2E6DC;--c3:#DFCBBF;--c4:#A68474;--c5:#4A372E;--alert:#C47B6B}
+@media (prefers-color-scheme:dark){:root{--c1:#3B2C25;--c2:#4A372E;--c3:#7A5E52;--c4:#DFCBBF;--c5:#FAF5F0;--alert:#D99384}}
 *{box-sizing:border-box}body{margin:0;background:var(--c1);color:var(--c5);font:15px/1.5 system-ui,sans-serif}
-header{background:var(--c5);color:#FEF3E2;padding:28px 5vw}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:#E6C9A8}
-main{padding:20px 5vw;max-width:1300px;margin:auto}.sw{display:flex;gap:6px;margin-top:12px}.sw i{width:26px;height:26px;border-radius:7px;display:block}
+header{background:linear-gradient(135deg,#4A372E 0%,#6B4F43 100%);color:#FAF5F0;padding:28px 5vw}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:#F2E6DC}
+main{padding:20px 5vw;max-width:1300px;margin:auto}.sw{display:flex;gap:6px;margin-top:12px}.sw i{width:26px;height:26px;border-radius:7px;display:block;border:1px solid rgba(250,245,240,.35)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
-.stat{background:var(--c2);border-radius:14px;padding:14px}.stat b{font-size:24px;color:var(--c4);display:block}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{border:1px solid var(--c3);background:transparent;color:var(--c5);padding:6px 14px;border-radius:99px;cursor:pointer}
-.chips button.on{background:var(--c4);color:#FEF3E2;border-color:var(--c4)}
+.stat{background:var(--c2);border:1px solid var(--c3);border-radius:14px;padding:14px}.stat b{font-size:24px;color:var(--c5);display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{border:1px solid var(--c3);background:var(--c2);color:var(--c5);padding:6px 14px;border-radius:99px;cursor:pointer}
+.chips button.on{background:var(--c4);color:#FAF5F0;border-color:var(--c4)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px}
-.card{background:var(--c2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--c2);border:1px solid var(--c3);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .card img{width:100%;border-radius:10px;display:block}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pair figure{margin:0}.pair figcaption{font-size:12px;color:var(--c4);font-weight:600;margin-top:4px}.wide{grid-column:1/-1}
-.q{font-weight:600}.ans{background:var(--c1);border-radius:8px;padding:6px 10px}.meta{font-size:12px;color:var(--c4)}
-.b{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--c4);color:#FEF3E2;margin-right:4px;margin-top:3px}
-.b.t{background:#C8553D}
-.panel{background:var(--c2);border-radius:16px;padding:16px;margin:18px 0;overflow-x:auto}
+.q{font-weight:600}.ans{background:var(--c1);border:1px solid var(--c3);border-radius:8px;padding:6px 10px}.meta{font-size:12px;color:var(--c4)}
+.b{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--c4);color:#FAF5F0;margin-right:4px;margin-top:3px}
+.b.t{background:var(--alert)}
+.panel{background:var(--c2);border:1px solid var(--c3);border-radius:16px;padding:16px;margin:18px 0;overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:7px 10px;border-bottom:1px solid var(--c3);text-align:left}
-section{margin:26px 0}h2{color:var(--c4);margin-top:0}.note{font-size:13px;color:var(--c4)}
+section{margin:26px 0}h2{color:var(--c5);margin-top:0}.note{font-size:13px;color:var(--c4)}
 </style><header><h1>Visual Task Factory: ChartTrap Twins</h1><p>Synthetic chart questions with twin trap pairs, answers recomputed from data and verified from pixels (no AI judge).</p>
-<div class="sw"><i style="background:#FEF3E2"></i><i style="background:#E6C9A8"></i><i style="background:#B8946F"></i><i style="background:#7A5A3A"></i><i style="background:#3D2817;border:1px solid #B8946F"></i></div></header>
+<div class="sw"><i style="background:#FAF5F0"></i><i style="background:#F2E6DC"></i><i style="background:#DFCBBF"></i><i style="background:#A68474"></i><i style="background:#4A372E"></i></div></header>
 <main><div class="stats" id="stats"></div>
 <section class="panel"><h2>Model Findings &amp; Trap Susceptibility</h2><p class="note" id="enote"></p><table id="ev"></table></section>
 <section class="panel"><h2>Accuracy Breakdown (Chart / Question / Trap)</h2><table id="bd"></table></section>
