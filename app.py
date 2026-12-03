@@ -1,4 +1,4 @@
-"""Interactive Gradio App for Visual Task Factory: ChartTrap Twins & Photo Analyzer (Light Nude UI)."""
+"""Interactive Gradio App for Visual Task Factory: ChartTrap Twins & Photo Analyzer (Vibrant Indigo-Teal UI)."""
 import hashlib
 import json
 import os
@@ -19,76 +19,61 @@ except ImportError:
 
 DEFAULT_OUT = "output"
 
-LIGHT_NUDE_CSS = """
+VIBRANT_CSS = """
 :root {
     color-scheme: light;
-    --nude-bg: #FDF8F5;
-    --nude-surface: #F5E9E2;
-    --nude-blush: #EEDAD0;
-    --nude-border: #DFC7BA;
-    --nude-accent: #C7A395;
-    --nude-accent-hover: #B88E7D;
-    --nude-ink: #2B211E;
-    --nude-muted: #5E4B44;
-    --body-background-fill: #FDF8F5;
-    --background-fill-primary: #FFFDFB;
-    --background-fill-secondary: #F5E9E2;
-    --block-background-fill: #F5E9E2;
-    --block-border-color: #DFC7BA;
-    --body-text-color: #2B211E;
-    --block-label-text-color: #2B211E;
-    --block-title-text-color: #2B211E;
-    --input-background-fill: #FFFDFB;
-    --input-border-color: #DFC7BA;
-    --table-even-background-fill: #FAF2ED;
-    --table-odd-background-fill: #FFFDFB;
+    --v-bg: #F6F8FC;
+    --v-card: #FFFFFF;
+    --v-tint: #EEF2FF;
+    --v-border: #DCE3F0;
+    --v-primary: #4F46E5;
+    --v-primary-hover: #4338CA;
+    --v-teal: #0EA5E9;
+    --v-ink: #0F172A;
+    --v-muted: #475569;
+    --body-background-fill: #F6F8FC;
+    --background-fill-primary: #FFFFFF;
+    --background-fill-secondary: #F1F5F9;
+    --block-background-fill: #FFFFFF;
+    --block-border-color: #DCE3F0;
+    --body-text-color: #0F172A;
+    --block-label-text-color: #0F172A;
+    --block-title-text-color: #0F172A;
+    --input-background-fill: #FFFFFF;
+    --input-border-color: #CBD5E1;
 }
 html, body, .gradio-container, .main, .wrap {
-    background-color: #FDF8F5 !important;
-    color: #2B211E !important;
+    background-color: #F6F8FC !important;
+    color: #0F172A !important;
     font-family: system-ui, -apple-system, sans-serif !important;
 }
-.gradio-container * {
-    color: #2B211E;
-}
 .vtf-banner {
-    background: linear-gradient(135deg, #F5E9E2 0%, #EEDAD0 100%);
-    color: #2B211E;
-    border: 1px solid #DFC7BA;
-    padding: 22px 26px;
+    background: linear-gradient(135deg, #4F46E5 0%, #0EA5E9 100%);
+    color: #FFFFFF;
+    padding: 24px 28px;
     border-radius: 18px;
     margin-bottom: 14px;
-    box-shadow: 0 4px 16px rgba(184, 142, 125, 0.12);
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.18);
 }
 .vtf-banner h1 {
     margin: 0 0 6px 0;
-    color: #2B211E !important;
+    color: #FFFFFF !important;
     font-size: 26px;
+    letter-spacing: -0.01em;
 }
 .vtf-banner p {
     margin: 0;
-    color: #5E4B44 !important;
-}
-.vtf-swatches {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-}
-.vtf-swatches span {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    display: inline-block;
-    border: 1px solid #C7A395;
+    color: #E0F2FE !important;
+    font-size: 14.5px;
 }
 .vtf-loading-box {
     display: flex;
     align-items: center;
     gap: 14px;
-    background: #F5E9E2;
-    border: 1px solid #DFC7BA;
-    border-left: 5px solid #B88E7D;
-    color: #2B211E;
+    background: #EEF2FF;
+    border: 1px solid #C7D2FE;
+    border-left: 5px solid #4F46E5;
+    color: #0F172A;
     padding: 16px 20px;
     border-radius: 14px;
     margin: 10px 0;
@@ -97,8 +82,8 @@ html, body, .gradio-container, .main, .wrap {
 .vtf-spinner {
     width: 24px;
     height: 24px;
-    border: 3px solid #EEDAD0;
-    border-top-color: #B88E7D;
+    border: 3px solid #C7D2FE;
+    border-top-color: #4F46E5;
     border-radius: 50%;
     animation: vtf-spin 0.85s linear infinite;
     flex-shrink: 0;
@@ -107,77 +92,76 @@ html, body, .gradio-container, .main, .wrap {
     to { transform: rotate(360deg); }
 }
 .vtf-report-card {
-    background: #FFFDFB !important;
-    border: 1px solid #DFC7BA !important;
+    background: #FFFFFF !important;
+    border: 1px solid #DCE3F0 !important;
+    border-left: 5px solid #0EA5E9 !important;
     border-radius: 16px;
     padding: 20px 24px;
     margin-top: 8px;
-    color: #2B211E !important;
+    color: #0F172A !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
 }
 .gr-box, .gr-panel, .block, .form {
-    background-color: #F5E9E2 !important;
-    border-color: #DFC7BA !important;
+    background-color: #FFFFFF !important;
+    border-color: #DCE3F0 !important;
 }
 input, textarea, select {
-    background-color: #FFFDFB !important;
-    color: #2B211E !important;
-    border-color: #DFC7BA !important;
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border-color: #CBD5E1 !important;
 }
 button.primary {
-    background: #E5C5B5 !important;
-    color: #2B211E !important;
-    border: 1px solid #C7A395 !important;
+    background: linear-gradient(135deg, #4F46E5 0%, #2563EB 100%) !important;
+    color: #FFFFFF !important;
+    border: none !important;
     font-weight: 600 !important;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
 }
 button.primary:hover {
-    background: #DBB5A2 !important;
+    background: linear-gradient(135deg, #4338CA 0%, #1D4ED8 100%) !important;
+}
+button.vtf-sample-btn {
+    background: #ECFEFF !important;
+    color: #0369A1 !important;
+    border: 1px solid #7DD3FC !important;
+    font-weight: 600 !important;
+}
+button.vtf-sample-btn:hover {
+    background: #E0F2FE !important;
+}
+.vtf-samples-wrap {
+    background: #F8FAFC !important;
+    border: 1px solid #DCE3F0 !important;
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 6px;
 }
 .tab-nav button {
-    color: #5E4B44 !important;
+    color: #475569 !important;
     background: transparent !important;
+    font-weight: 500 !important;
 }
 .tab-nav button.selected {
-    color: #2B211E !important;
-    border-bottom: 2px solid #B88E7D !important;
+    color: #4F46E5 !important;
+    border-bottom: 2px solid #4F46E5 !important;
     font-weight: 700 !important;
 }
-table, th, td {
-    background-color: #FFFDFB !important;
-    color: #2B211E !important;
-    border-color: #DFC7BA !important;
+table, td {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border-color: #E2E8F0 !important;
 }
 th {
-    background-color: #EEDAD0 !important;
+    background-color: #EEF2FF !important;
+    color: #1E1B4B !important;
+    border-color: #C7D2FE !important;
 }
 """
 
-LIGHT_NUDE_THEME = gr.themes.Soft(
-    primary_hue=gr.themes.Color(
-        c50="#FDF8F5",
-        c100="#F5E9E2",
-        c200="#EEDAD0",
-        c300="#E5C5B5",
-        c400="#D6AEA0",
-        c500="#B88E7D",
-        c600="#9E7464",
-        c700="#7F5B4E",
-        c800="#5E4B44",
-        c900="#3D2E29",
-        c950="#2B211E",
-    ),
-    neutral_hue=gr.themes.Color(
-        c50="#FDF8F5",
-        c100="#F5E9E2",
-        c200="#EEDAD0",
-        c300="#DFC7BA",
-        c400="#C7A395",
-        c500="#9E8276",
-        c600="#6F5B53",
-        c700="#5E4B44",
-        c800="#3F312C",
-        c900="#2B211E",
-        c950="#1E1614",
-    ),
+VIBRANT_THEME = gr.themes.Soft(
+    primary_hue="indigo",
+    secondary_hue="cyan",
+    neutral_hue="slate",
 )
 
 
@@ -196,8 +180,14 @@ def _manifest(root):
     return h.hexdigest()
 
 
+def toggle_samples(is_open: bool):
+    new_state = not bool(is_open)
+    btn_label = "Hide Sample Charts ▴" if new_state else "Try Sample Charts ▾"
+    return new_state, gr.update(visible=new_state), gr.update(value=btn_label)
+
+
 def analyze_photo_stream(image_path: str, question: str, model_name: str):
-    """Yield a visible Soft Nude loading banner immediately, then output the visual report below the photo."""
+    """Yield a visible loading banner immediately, then output the visual report below the photo."""
     if not image_path:
         yield (
             gr.update(value="", visible=False),
@@ -563,17 +553,13 @@ _init_bd_headers, _init_bd_rows = build_breakdown_rows(_init_ev)
 
 with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
     active_dir = gr.State(DEFAULT_OUT)
+    samples_open = gr.State(False)
 
     gr.HTML(
         "<div class='vtf-banner'>"
         "<h1>Visual Task Factory: ChartTrap Twins &amp; Photo Analyzer</h1>"
-        "<p>Upload any chart or photo for instant visual inspection &amp; trap auditing, or explore verified ChartTrap Twin pairs "
-        "in a light nude interface.</p>"
-        "<div class='vtf-swatches'>"
-        "<span style='background:#FDF8F5'></span><span style='background:#F5E9E2'></span>"
-        "<span style='background:#EEDAD0'></span><span style='background:#DFC7BA'></span>"
-        "<span style='background:#B88E7D'></span>"
-        "</div></div>"
+        "<p>Upload any chart or photo for instant visual inspection &amp; trap auditing, or explore verified ChartTrap Twin pairs.</p>"
+        "</div>"
     )
 
     with gr.Tabs():
@@ -603,15 +589,9 @@ with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
                     label="Vision Model",
                     scale=1,
                 )
-            analyze_btn = gr.Button("Analyze Photo", variant="primary")
-
-            analysis_loading = gr.HTML(value="", visible=False)
-            analysis_output = gr.Markdown(
-                value="_Upload a photo above to view its visual analysis report and description here._",
-                elem_classes=["vtf-report-card"],
-                visible=True,
-            )
-            analysis_file = gr.File(label="Download Visual Report (.md)", visible=False)
+            with gr.Row():
+                analyze_btn = gr.Button("Analyze Photo", variant="primary", scale=2)
+                samples_toggle_btn = gr.Button("Try Sample Charts ▾", elem_classes=["vtf-sample-btn"], scale=1)
 
             sample_paths = [
                 p for p in (
@@ -620,12 +600,21 @@ with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
                 )
                 if os.path.exists(p)
             ]
-            if sample_paths:
-                gr.Examples(
-                    examples=[[p, "Is this chart misleading? Explain the scale and key values.", "qwen3.5:0.8b"] for p in sample_paths],
-                    inputs=[upload_img, upload_question, upload_model],
-                    label="Or Try a Sample Chart",
-                )
+            with gr.Column(visible=False, elem_classes=["vtf-samples-wrap"]) as samples_panel:
+                if sample_paths:
+                    gr.Examples(
+                        examples=[[p, "Is this chart misleading? Explain the scale and key values.", "qwen3.5:0.8b"] for p in sample_paths],
+                        inputs=[upload_img, upload_question, upload_model],
+                        label="Click a Sample Chart to Load It",
+                    )
+
+            analysis_loading = gr.HTML(value="", visible=False)
+            analysis_output = gr.Markdown(
+                value="_Upload a photo above to view its visual analysis report and description here._",
+                elem_classes=["vtf-report-card"],
+                visible=True,
+            )
+            analysis_file = gr.File(label="Download Visual Report (.md)", visible=False)
 
         with gr.Tab("Twin Trap Pairs & Task Explorer"):
             with gr.Row():
@@ -692,6 +681,11 @@ with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
                     quiz_btn = gr.Button("Check Answer", variant="primary")
                     quiz_feedback = gr.Markdown("")
 
+    samples_toggle_btn.click(
+        fn=toggle_samples,
+        inputs=[samples_open],
+        outputs=[samples_open, samples_panel, samples_toggle_btn],
+    )
     upload_img.upload(
         fn=analyze_photo_stream,
         inputs=[upload_img, upload_question, upload_model],
@@ -723,4 +717,4 @@ if __name__ == "__main__":
         _cur = os.environ.get(_k, "")
         _extra = "127.0.0.1,localhost"
         os.environ[_k] = f"{_cur},{_extra}".strip(",") if _cur else _extra
-    demo.launch(theme=LIGHT_NUDE_THEME, css=LIGHT_NUDE_CSS)
+    demo.launch(theme=VIBRANT_THEME, css=VIBRANT_CSS)

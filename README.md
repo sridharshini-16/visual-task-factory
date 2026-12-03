@@ -20,8 +20,8 @@ docker run --rm -v ${PWD}/output:/app/output vtf
 ```
 Defaults: `--seed 2026 --pairs 20 --singles 24` (`64` tasks). Exit code is non-zero if determinism or mutation testing fails.
 
-## UI Combo (Light Nude Shade Palette)
-Both UIs share a unified light nude palette with dark ink (`#FDF8F5`, `#F5E9E2`, `#EEDAD0`, `#DFC7BA`, `#B88E7D`, text `#2B211E`):
+## UI Combo (Vibrant Indigo-Teal Palette)
+Both UIs share a clean, vibrant Indigo-Teal palette (`#F6F8FC` background, `#FFFFFF` cards, `#4F46E5` indigo & `#0EA5E9` cyan accents, `#0F172A` crisp dark text):
 1. **Static Gallery (`output/index.html`):** Generated automatically by `run.py` with summary cards, model & breakdown tables, trap/chart filter chips, and side-by-side Twin Pair comparison cards.
 2. **Interactive Gradio Explorer & Photo Analyzer (`app.py`):** Launch with `python app.py` for 5 interactive tabs:
    - *Upload & Analyze Photo* (reusable photo/chart analyzer with live loading spinner, pixel telemetry, local Ollama VLM description & trap audit displayed below the image, plus `.md` report download)

@@ -74,7 +74,7 @@ def test_static_html_report_renders():
     out_html = os.path.join(tmp, "index.html")
     report.build(tasks, vres, [["tasks", len(tasks)]], ev_s, "test note", out_html)
     html = open(out_html, encoding="utf-8").read()
-    assert "#FDF8F5" in html and "ChartTrap Twins" in html and "pixel-calibrated" in html
+    assert "#F6F8FC" in html and "ChartTrap Twins" in html and "pixel-calibrated" in html
 
 
 def test_photo_analyzer_telemetry_and_report():
@@ -84,4 +84,12 @@ def test_photo_analyzer_telemetry_and_report():
     assert telem["width"] == 800 and telem["height"] == 540
     assert telem["likely_chart_or_graphic"] is True
     assert len(telem["dominant_colors"]) == 5
+
+
+def test_app_sample_toggle():
+    import app
+    opened, panel_upd, btn_upd = app.toggle_samples(False)
+    assert opened is True and panel_upd["visible"] is True and "Hide" in btn_upd["value"]
+    closed, panel_upd2, btn_upd2 = app.toggle_samples(True)
+    assert closed is False and panel_upd2["visible"] is False and "Try Sample" in btn_upd2["value"]
 

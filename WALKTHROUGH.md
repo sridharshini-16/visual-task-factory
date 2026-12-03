@@ -3,7 +3,7 @@
 Use this script to record the end-to-end walkthrough video for submission:
 
 ## 1. Problem & Unique Feature (0:00 – 0:30)
-- Show `README.md` and `output/index.html` (Light Nude UI).
+- Show `README.md` and `output/index.html` (Vibrant Indigo-Teal UI).
 - Explain the practical problem: real-world charts routinely use truncated, dual-axis, or inverted Y-axes that fool both humans and vision AI models.
 - Explain **ChartTrap Twins**: every Twin Pair renders identical seeded data and the exact same question twice — once faithfully, once with a calibrated visual trap — measuring the **Trap Susceptibility Index** (`faithful_acc - trap_acc`).
 
@@ -29,7 +29,7 @@ Use this script to record the end-to-end walkthrough video for submission:
   ```bash
   python app.py
   ```
-- Walk through all 5 tabs in the Light Nude theme:
+- Walk through all 5 tabs in the Vibrant Indigo-Teal UI:
   1. **Twin Trap Pairs & Task Explorer**: compare Faithful vs Trap charts side by side and inspect pixel round-trip & distortion metrics.
   2. **Model Findings & Validation**: compare `pixel-calibrated` (100% ceiling), `pixel-naive` (fooled baseline), and evaluated local vision AI models (`qwen3.5:2b`, `qwen3.5:0.8b`).
   3. **Generate & Verify Custom Dataset**: trigger a fresh seeded run live.

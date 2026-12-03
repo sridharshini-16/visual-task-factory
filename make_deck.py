@@ -10,14 +10,14 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from PIL import Image
 
-BG = "#FDF8F5"
-CARD = "#F5E9E2"
-HDR = "#EEDAD0"
-ACCENT = "#B88E7D"
-BORDER = "#DFC7BA"
-INK = "#2B211E"
-MUTED = "#5E4B44"
-RED = "#C76D66"
+BG = "#F6F8FC"
+CARD = "#EEF2FF"
+HDR = "#4F46E5"
+ACCENT = "#4F46E5"
+BORDER = "#C7D2FE"
+INK = "#0F172A"
+MUTED = "#475569"
+RED = "#E11D48"
 
 
 def _page(title, subtitle=""):
@@ -27,9 +27,9 @@ def _page(title, subtitle=""):
     hdr.set_yticks([])
     for sp in hdr.spines.values():
         sp.set_visible(False)
-    fig.text(0.04, 0.94, title, color=INK, fontsize=19, weight="bold", va="center")
+    fig.text(0.04, 0.94, title, color="#FFFFFF", fontsize=19, weight="bold", va="center")
     if subtitle:
-        fig.text(0.04, 0.892, subtitle, color=MUTED, fontsize=11, va="center")
+        fig.text(0.04, 0.892, subtitle, color="#E0F2FE", fontsize=11, va="center")
     fig.text(0.96, 0.025, "Visual Task Factory — ChartTrap Twins (Track 2)", color=MUTED, fontsize=9, ha="right")
     return fig
 
