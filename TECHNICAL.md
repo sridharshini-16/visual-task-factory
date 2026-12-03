@@ -5,7 +5,7 @@ Real-world dashboards, earnings decks, and analytics reports routinely distort v
 
 ## 2. Tools & Models Declared
 - **Core Pipeline (100% AI-free):** Python 3.12, `numpy==2.5.4`, `matplotlib==3.11.2` (Agg backend), `pillow==13.0.0`, `pytest>=9.0.0`.
-- **Interactive UI Combo:** Self-contained static HTML/CSS/JS gallery (`output/index.html`) + interactive `gradio>=6.0.0` app (`app.py`), unified under the Caffe Latte palette (`#FEF3E2`, `#E6C9A8`, `#B8946F`, `#7A5A3A`, `#3D2817`).
+- **Interactive UI Combo:** Self-contained static HTML/CSS/JS gallery (`output/index.html`) + interactive `gradio>=6.0.0` app (`app.py`), unified under a light nude shade palette (`#FDF8F5`, `#F5E9E2`, `#EEDAD0`, `#DFC7BA`, `#B88E7D`, dark text `#2B211E`).
 - **Evaluated Vision Models (Evaluation Harness Only):** Local Ollama VLMs (`ollama:qwen3.5:0.8b` and `ollama:qwen3.5:2b`). Neither model is ever used in task generation, ground-truth computation, or verification. Optional API providers (`anthropic:<model>`, `openai:<model>`) are supported via `--models`.
 - **Network & Credentials:** Zero external network calls or credentials are required to generate, verify, or test tasks.
 

@@ -1,4 +1,4 @@
-"""Interactive Gradio App for Visual Task Factory: ChartTrap Twins & Photo Analyzer (Soft Nude UI)."""
+"""Interactive Gradio App for Visual Task Factory: ChartTrap Twins & Photo Analyzer (Light Nude UI)."""
 import hashlib
 import json
 import os
@@ -19,36 +19,55 @@ except ImportError:
 
 DEFAULT_OUT = "output"
 
-SOFT_NUDE_CSS = """
+LIGHT_NUDE_CSS = """
 :root {
-    --nude-silk: #FAF5F0;
-    --nude-cream: #F2E6DC;
-    --nude-sand: #DFCBBF;
-    --nude-taupe: #A68474;
-    --nude-cocoa: #4A372E;
-    --nude-rose: #C47B6B;
+    color-scheme: light;
+    --nude-bg: #FDF8F5;
+    --nude-surface: #F5E9E2;
+    --nude-blush: #EEDAD0;
+    --nude-border: #DFC7BA;
+    --nude-accent: #C7A395;
+    --nude-accent-hover: #B88E7D;
+    --nude-ink: #2B211E;
+    --nude-muted: #5E4B44;
+    --body-background-fill: #FDF8F5;
+    --background-fill-primary: #FFFDFB;
+    --background-fill-secondary: #F5E9E2;
+    --block-background-fill: #F5E9E2;
+    --block-border-color: #DFC7BA;
+    --body-text-color: #2B211E;
+    --block-label-text-color: #2B211E;
+    --block-title-text-color: #2B211E;
+    --input-background-fill: #FFFDFB;
+    --input-border-color: #DFC7BA;
+    --table-even-background-fill: #FAF2ED;
+    --table-odd-background-fill: #FFFDFB;
 }
-body, .gradio-container {
-    background-color: #FAF5F0 !important;
-    color: #4A372E !important;
+html, body, .gradio-container, .main, .wrap {
+    background-color: #FDF8F5 !important;
+    color: #2B211E !important;
     font-family: system-ui, -apple-system, sans-serif !important;
 }
+.gradio-container * {
+    color: #2B211E;
+}
 .vtf-banner {
-    background: linear-gradient(135deg, #4A372E 0%, #6B4F43 100%);
-    color: #FAF5F0;
+    background: linear-gradient(135deg, #F5E9E2 0%, #EEDAD0 100%);
+    color: #2B211E;
+    border: 1px solid #DFC7BA;
     padding: 22px 26px;
     border-radius: 18px;
     margin-bottom: 14px;
-    box-shadow: 0 6px 20px rgba(74, 55, 46, 0.08);
+    box-shadow: 0 4px 16px rgba(184, 142, 125, 0.12);
 }
 .vtf-banner h1 {
     margin: 0 0 6px 0;
-    color: #FAF5F0 !important;
+    color: #2B211E !important;
     font-size: 26px;
 }
 .vtf-banner p {
     margin: 0;
-    color: #F2E6DC !important;
+    color: #5E4B44 !important;
 }
 .vtf-swatches {
     display: flex;
@@ -60,16 +79,16 @@ body, .gradio-container {
     height: 24px;
     border-radius: 6px;
     display: inline-block;
-    border: 1px solid rgba(250, 245, 240, 0.45);
+    border: 1px solid #C7A395;
 }
 .vtf-loading-box {
     display: flex;
     align-items: center;
     gap: 14px;
-    background: #F2E6DC;
-    border: 1px solid #DFCBBF;
-    border-left: 5px solid #A68474;
-    color: #4A372E;
+    background: #F5E9E2;
+    border: 1px solid #DFC7BA;
+    border-left: 5px solid #B88E7D;
+    color: #2B211E;
     padding: 16px 20px;
     border-radius: 14px;
     margin: 10px 0;
@@ -78,8 +97,8 @@ body, .gradio-container {
 .vtf-spinner {
     width: 24px;
     height: 24px;
-    border: 3px solid #DFCBBF;
-    border-top-color: #A68474;
+    border: 3px solid #EEDAD0;
+    border-top-color: #B88E7D;
     border-radius: 50%;
     animation: vtf-spin 0.85s linear infinite;
     flex-shrink: 0;
@@ -88,53 +107,76 @@ body, .gradio-container {
     to { transform: rotate(360deg); }
 }
 .vtf-report-card {
-    background: #F2E6DC;
-    border: 1px solid #DFCBBF;
+    background: #FFFDFB !important;
+    border: 1px solid #DFC7BA !important;
     border-radius: 16px;
     padding: 20px 24px;
     margin-top: 8px;
+    color: #2B211E !important;
+}
+.gr-box, .gr-panel, .block, .form {
+    background-color: #F5E9E2 !important;
+    border-color: #DFC7BA !important;
+}
+input, textarea, select {
+    background-color: #FFFDFB !important;
+    color: #2B211E !important;
+    border-color: #DFC7BA !important;
 }
 button.primary {
-    background: #A68474 !important;
-    color: #FAF5F0 !important;
-    border-color: #A68474 !important;
+    background: #E5C5B5 !important;
+    color: #2B211E !important;
+    border: 1px solid #C7A395 !important;
+    font-weight: 600 !important;
 }
 button.primary:hover {
-    background: #8B6B5C !important;
+    background: #DBB5A2 !important;
+}
+.tab-nav button {
+    color: #5E4B44 !important;
+    background: transparent !important;
 }
 .tab-nav button.selected {
-    color: #4A372E !important;
-    border-bottom-color: #A68474 !important;
-    font-weight: 600 !important;
+    color: #2B211E !important;
+    border-bottom: 2px solid #B88E7D !important;
+    font-weight: 700 !important;
+}
+table, th, td {
+    background-color: #FFFDFB !important;
+    color: #2B211E !important;
+    border-color: #DFC7BA !important;
+}
+th {
+    background-color: #EEDAD0 !important;
 }
 """
 
-SOFT_NUDE_THEME = gr.themes.Soft(
+LIGHT_NUDE_THEME = gr.themes.Soft(
     primary_hue=gr.themes.Color(
-        c50="#FAF5F0",
-        c100="#F2E6DC",
-        c200="#E8D7CA",
-        c300="#DFCBBF",
-        c400="#C4A899",
-        c500="#A68474",
-        c600="#8B6B5C",
-        c700="#705347",
-        c800="#4A372E",
-        c900="#362720",
-        c950="#241914",
+        c50="#FDF8F5",
+        c100="#F5E9E2",
+        c200="#EEDAD0",
+        c300="#E5C5B5",
+        c400="#D6AEA0",
+        c500="#B88E7D",
+        c600="#9E7464",
+        c700="#7F5B4E",
+        c800="#5E4B44",
+        c900="#3D2E29",
+        c950="#2B211E",
     ),
     neutral_hue=gr.themes.Color(
-        c50="#FAF5F0",
-        c100="#F2E6DC",
-        c200="#E6D6CA",
-        c300="#DFCBBF",
-        c400="#BEA79B",
-        c500="#A68474",
-        c600="#7C6155",
-        c700="#5D473D",
-        c800="#4A372E",
-        c900="#33251F",
-        c950="#1F1612",
+        c50="#FDF8F5",
+        c100="#F5E9E2",
+        c200="#EEDAD0",
+        c300="#DFC7BA",
+        c400="#C7A395",
+        c500="#9E8276",
+        c600="#6F5B53",
+        c700="#5E4B44",
+        c800="#3F312C",
+        c900="#2B211E",
+        c950="#1E1614",
     ),
 )
 
@@ -526,11 +568,11 @@ with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
         "<div class='vtf-banner'>"
         "<h1>Visual Task Factory: ChartTrap Twins &amp; Photo Analyzer</h1>"
         "<p>Upload any chart or photo for instant visual inspection &amp; trap auditing, or explore verified ChartTrap Twin pairs "
-        "in a unified Soft Nude interface.</p>"
+        "in a light nude interface.</p>"
         "<div class='vtf-swatches'>"
-        "<span style='background:#FAF5F0'></span><span style='background:#F2E6DC'></span>"
-        "<span style='background:#DFCBBF'></span><span style='background:#A68474'></span>"
-        "<span style='background:#4A372E'></span>"
+        "<span style='background:#FDF8F5'></span><span style='background:#F5E9E2'></span>"
+        "<span style='background:#EEDAD0'></span><span style='background:#DFC7BA'></span>"
+        "<span style='background:#B88E7D'></span>"
         "</div></div>"
     )
 
@@ -681,4 +723,4 @@ if __name__ == "__main__":
         _cur = os.environ.get(_k, "")
         _extra = "127.0.0.1,localhost"
         os.environ[_k] = f"{_cur},{_extra}".strip(",") if _cur else _extra
-    demo.launch(theme=SOFT_NUDE_THEME, css=SOFT_NUDE_CSS)
+    demo.launch(theme=LIGHT_NUDE_THEME, css=LIGHT_NUDE_CSS)

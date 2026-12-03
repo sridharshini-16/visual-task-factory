@@ -20,8 +20,8 @@ docker run --rm -v ${PWD}/output:/app/output vtf
 ```
 Defaults: `--seed 2026 --pairs 20 --singles 24` (`64` tasks). Exit code is non-zero if determinism or mutation testing fails.
 
-## UI Combo (Soft Nude Palette)
-Both UIs share the unified Soft Nude palette (`#FAF5F0`, `#F2E6DC`, `#DFCBBF`, `#A68474`, `#4A372E`):
+## UI Combo (Light Nude Shade Palette)
+Both UIs share a unified light nude palette with dark ink (`#FDF8F5`, `#F5E9E2`, `#EEDAD0`, `#DFC7BA`, `#B88E7D`, text `#2B211E`):
 1. **Static Gallery (`output/index.html`):** Generated automatically by `run.py` with summary cards, model & breakdown tables, trap/chart filter chips, and side-by-side Twin Pair comparison cards.
 2. **Interactive Gradio Explorer & Photo Analyzer (`app.py`):** Launch with `python app.py` for 5 interactive tabs:
    - *Upload & Analyze Photo* (reusable photo/chart analyzer with live loading spinner, pixel telemetry, local Ollama VLM description & trap audit displayed below the image, plus `.md` report download)

@@ -10,24 +10,27 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from PIL import Image
 
-BG = "#FEF3E2"
-CARD = "#E6C9A8"
-ACCENT = "#7A5A3A"
-INK = "#3D2817"
-RED = "#C8553D"
+BG = "#FDF8F5"
+CARD = "#F5E9E2"
+HDR = "#EEDAD0"
+ACCENT = "#B88E7D"
+BORDER = "#DFC7BA"
+INK = "#2B211E"
+MUTED = "#5E4B44"
+RED = "#C76D66"
 
 
 def _page(title, subtitle=""):
     fig = plt.figure(figsize=(11, 6.2), dpi=140, facecolor=BG)
-    hdr = fig.add_axes([0, 0.86, 1, 0.14], facecolor=INK)
+    hdr = fig.add_axes([0, 0.86, 1, 0.14], facecolor=HDR)
     hdr.set_xticks([])
     hdr.set_yticks([])
     for sp in hdr.spines.values():
         sp.set_visible(False)
-    fig.text(0.04, 0.94, title, color=BG, fontsize=19, weight="bold", va="center")
+    fig.text(0.04, 0.94, title, color=INK, fontsize=19, weight="bold", va="center")
     if subtitle:
-        fig.text(0.04, 0.892, subtitle, color=CARD, fontsize=11, va="center")
-    fig.text(0.96, 0.025, "Visual Task Factory — ChartTrap Twins (Track 2)", color=ACCENT, fontsize=9, ha="right")
+        fig.text(0.04, 0.892, subtitle, color=MUTED, fontsize=11, va="center")
+    fig.text(0.96, 0.025, "Visual Task Factory — ChartTrap Twins (Track 2)", color=MUTED, fontsize=9, ha="right")
     return fig
 
 

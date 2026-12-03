@@ -74,7 +74,7 @@ def test_static_html_report_renders():
     out_html = os.path.join(tmp, "index.html")
     report.build(tasks, vres, [["tasks", len(tasks)]], ev_s, "test note", out_html)
     html = open(out_html, encoding="utf-8").read()
-    assert "#FAF5F0" in html and "ChartTrap Twins" in html and "pixel-calibrated" in html
+    assert "#FDF8F5" in html and "ChartTrap Twins" in html and "pixel-calibrated" in html
 
 
 def test_photo_analyzer_telemetry_and_report():
