@@ -535,4 +535,9 @@ with gr.Blocks(title="Visual Task Factory: ChartTrap Twins") as demo:
     quiz_btn.click(fn=check_quiz_answer, inputs=[active_dir, quiz_dd, quiz_ans], outputs=[quiz_feedback])
 
 if __name__ == "__main__":
+    # Ensure localhost self-checks bypass proxy variables if present.
+    for _k in ("NO_PROXY", "no_proxy"):
+        _cur = os.environ.get(_k, "")
+        _extra = "127.0.0.1,localhost"
+        os.environ[_k] = f"{_cur},{_extra}".strip(",") if _cur else _extra
     demo.launch(theme=CAFFE_LATTE_THEME, css=CAFFE_LATTE_CSS)
